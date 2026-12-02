@@ -1,12 +1,20 @@
 {
-  "source": "055a44607a63f2e331fb51e7153e36b2778f2b45",
+  "source": "b5fe59388506d288b5a95f68654733a1326b762b",
   "version": "0.132-v9-candidate",
   "schema": 9,
   "platform": "public browser web",
-  "at": "2026-11-24T13:20:31.3413434+00:00",
+  "at": "2026-12-02T05:13:22.4520337Z",
   "files": 375,
-  "bytes": 37249839,
+  "bytes": 37250821.0,
   "nativeSdk": "NOT_TESTED",
   "physicalDevices": "NOT_TESTED",
-  "previousPagesCommit": "3d0d12c40da6d3d288e531facb126db85325e005"
+  "previousPagesCommit": "fa12d07e46080d9138d2cb5b26b41f91d4e852f7",
+  "verifiedFiles": {
+    "index.html": "60bde771cdf60dd5cd10568024755b6f517f625fefbbd1b22b4b7e39d5fd62c5",
+    "power-vfx-preview.html": "a05542859aef29719ca22b20ce898a754626b55178efab15796231b7f2506415",
+    "assets/main-Ci10BSuA.css": "97eb0ada5bdc18c3ba60111a5d05cfb338210ea5b3ea50ef186034cc1bf1490f",
+    "assets/main-DjuowHnv.js": "ba0386129c97452f5a245aaf414cd86194a3e7d452b19b7d51dfd5e6fd6a4b4b",
+    "assets/powerVfx-C_1SAouM.js": "0bf21d44fb726a0e677135201f4000c37f9896f7bc3d3de8aa4ff9a763b84868",
+    "assets/terrainArt-B272OTQD.js": "b1dd1f6e4708019789ab64e6ee7281e96c76dd9a960f1ff502286b98b8c6d84e"
+  }
 }
