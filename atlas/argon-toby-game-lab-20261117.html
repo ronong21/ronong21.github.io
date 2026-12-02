@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>토비 용사단 통합 게임 연구소 — Toby Game Lab</title>
+  <style>
+    :root {
+      --bg: #f6e9cd;
+      --panel: #fff8e8;
+      --wood: #4a3122;
+      --wood-soft: #6a4227;
+      --border: #ba915e;
+      --ink: #2b1d14;
+      --green: #20785d;
+      --amber: #b36b15;
+      --red: #b03a2e;
+      --badge: #edcf9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      background: var(--wood);
+      color: #faf0d8;
+      padding: 10px 14px;
+      border-bottom: 3px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 17px; letter-spacing: -0.2px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 11px;
+      background: var(--badge);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .pill.real { background: #d4f0e4; color: #124d3b; border-color: #20785d; }
+    .pill.model { background: #fce8cc; color: #7a4105; border-color: #d9822b; }
+    .pill.warn { background: #fadbd8; color: #78281f; border-color: #b03a2e; }
+    .toolbar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--ink);
+    }
+    button.primary { background: var(--green); color: #fff; border-color: #165541; }
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 12px;
+      background: #ead4aa;
+      border-bottom: 1px solid var(--border);
+    }
+    nav.tabs button {
+      min-height: 36px;
+      background: #f8ecd2;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    nav.tabs button.active {
+      background: var(--wood);
+      color: #faf0d8;
+      border-color: var(--wood);
+    }
+    main { padding: 12px; max-width: 1280px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 14px; color: var(--wood-soft); }
+    .stat-num { font-size: 20px; font-weight: 700; color: var(--ink); }
+    .muted { font-size: 12px; color: #6a4227; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 12.5px; background: var(--panel); }
+    th, td { border: 1px solid #d9bf94; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #efdcba; color: var(--wood); font-weight: 700; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin: 8px 0; }
+    label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; }
+    input, select {
+      min-height: 34px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      font: inherit;
+    }
+    .notice {
+      padding: 8px 10px;
+      border-left: 4px solid var(--green);
+      background: #f0ebe0;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+    .notice.model { border-left-color: var(--amber); }
+    .diag-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      background: var(--panel);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+    .diag-card.MEDIUM { border-left-color: var(--amber); }
+    .diag-card.LOW { border-left-color: var(--green); }
+    @media (max-width: 720px) {
+      header { padding: 8px 10px; }
+      header h1 { font-size: 15px; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>토비 용사단 통합 게임 연구소 <span style="font-weight:400;font-size:13px;">(Toby Game Lab)</span></h1>
+      <div class="meta-row" id="provenanceBar"></div>
+    </div>
+    <div class="toolbar-actions">
+      <button id="btnExportJson" type="button">JSON 내보내기</button>
+      <button id="btnExportCsv" type="button">CSV 내보내기</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="active" data-tab="baseline">1. 기준선 & 자산 분류</button>
+    <button type="button" data-tab="scenarios">2. 시나리오 패치 비교</button>
+    <button type="button" data-tab="bottleneck">3. 병목·원인 자동 진단</button>
+    <button type="button" data-tab="economy">4. 성장·장부·수용량·시계</button>
+    <button type="button" data-tab="combat">5. 전투·직업·심층</button>
+    <button type="button" data-tab="ux">6. UX 밀도 & 개발 라우팅</button>
+  </nav>
+
+  <main>
+    <section id="tab-baseline" class="tab-pane active"></section>
+    <section id="tab-scenarios" class="tab-pane"></section>
+    <section id="tab-bottleneck" class="tab-pane"></section>
+    <section id="tab-economy" class="tab-pane"></section>
+    <section id="tab-combat" class="tab-pane"></section>
+    <section id="tab-ux" class="tab-pane"></section>
+  </main>
+
+  <script>
+    const LAB = {"schema":1,"generatedAt":"2026-11-18T00:04:31.147Z","provenance":{"mode":"REAL_GAME","repoRoot":"D:\\개인작업\\RPG\\.preview\\worktrees\\app-live-intake-20261118","branch":"codex/app-live-intake-20261118","headSha":"fffc5fce1ca9dbe319b4ed8591dfa1295c022a42","originInitSha":"801bd078001e269c61d5a78fc5178e86883f39a4","loadedTsFiles":74,"fileHashes":{"src/game/config.ts":"c34e7b0d409a0705e64889d0c2d257c918e4794c42bd151da3e7d60fdd64278d","src/game/data/tobyJobs.ts":"06a3685d1e13730c8d483bacb81c2e8c8a63b62a2fbfa4fd9dfa396322a51881","src/game/data/buildings.ts":"e753c40abdc5395c18553bc51f0aec9d60364cc18f3eb902c4c471e8e3da920e","src/game/data/mobs.ts":"2f808c76a4d46564049057b344005218c1ad59c8641361324ff7bdfca8e1f883","src/game/data/adventurers.ts":"a5fa64b6d93310f6df18b30e7250784d0daee90996a61e3e44d3c4c31a560288","src/game/data/ranks.ts":"88c9cd3a0077767ee3a9442550fdeeb1378e1902efb94080b90c943981a3e648","src/game/data/depth.ts":"c1ad8c293c42c29d0818ed24c6293e0ef3ad3f7f36884a3f34e26605c248d2ef","src/game/sim/common.ts":"35239fc357c65a69851b2d4360cbec706196bc93f49c91b092162e8726bd23ef","src/game/sim/combat.ts":"a4d4ad0a45d516d79cac60fac054a9a2bb017c3575e7851bef500f78a124149e","src/game/sim/playerParty.ts":"b46ff7d07d83e0d81b24be92e15f5d6485cc1fdd66a5b6462f6f2f2d5dffdd6a","src/game/sim/tobyJob.ts":"0c90e2dce9502b4faee644ab03974ac0d7d192163d85815e558add076231b052","qa/economy-lab.json":"8b84c5d2ac8cd9959597e600d28b863f6e7092e91f21479d883f007fbb2c3aa5"},"calledFunctions":["src/game/config.ts#TIME,CAVE,LAND,ECONOMY,TOBY,ADVENTURER,VISITORS,JOBS,LEVELING,GEAR,COMBAT,GOD,FACILITY,POPULARITY,DISH","src/game/data/tobyJobs.ts#JOB_DEFS,TOBY_JOBS,JOB_FACILITY,jobFacilityValues","src/game/data/buildings.ts#BUILDINGS,charmOf","src/game/data/mobs.ts#MOBS,MOB_CAVE_STEP,MOB_SLOTS","src/game/data/adventurers.ts#CLASSES,ADV_TEMPLATES","src/game/data/ranks.ts#RANK_RULES","src/game/data/depth.ts#DEPTH,depthCoinMul,depthExpMul","src/game/sim/common.ts#expToNext,damage,mobAtkOf,mobDefOf","src/game/sim/playerParty.ts#splitReward,PLAYER_PARTY","src/game/sim/combat.ts#TOBY_COIN_MUL","src/game/sim/tobyJob.ts#questNeed,promoteNeeds"],"labName":"Toby Game Lab (ARGON Integrated R&D)"},"verificationStatus":{"layerARealAdapter":"VERIFIED","configValidation":"VERIFIED","timeAnd7Clocks":"VERIFIED","worldLedgerAndEntitlement":"VERIFIED","scenarioCounterfactualModel":"IMPLEMENTED","live30HzBaselineData":"VERIFIED","liveRuntimeAutoPatch":"NOT_APPLIED_BY_DESIGN"},"constants":{"daySeconds":240,"dayMs":180000,"nightMs":60000,"daysPerSeason":10,"startMoney":500,"caveSteps":[{"rank":1,"cost":800,"label":"1 · 2층 넓히기","opens":"1 · 2층이 오른쪽으로 16칸 넓어지고 박쥐가 나와요"},{"rank":2,"cost":2000,"label":"3층 수정 굴","opens":"수정 굴에 새 몹 넷이 나와요"},{"rank":3,"cost":5000,"label":"4층 용암 굴","opens":"용암 굴에 새 몹 셋이 나와요"},{"rank":4,"cost":15000,"label":"5층 지하수맥","opens":"지하수맥에 새 몹 셋이 나와요"}],"landSteps":[{"rank":1,"cost":1500},{"rank":2,"cost":4000},{"rank":4,"cost":18000}],"visitors":{"capBase":6,"charmPerSlot":2,"capMax":36,"perDayBase":1,"perPopularity":150,"perRank":1,"perDayMax":8,"dayVisitors":4,"arriveIntervalsMs":[10000,20000,30000,60000,120000,120000,120000,180000,180000,300000],"arriveMinMs":300000,"stayMin":2,"stayMax":5,"levelPerRank":2,"levelRand":2,"moneyBase":40,"moneyPerLevel":15,"settleMood":65,"goodMood":60,"badMood":35,"goodReview":2,"badReview":3,"mood":{"start":50,"dish":10,"perfect":18,"bed":8,"outside":-15,"hungry":-12,"queue":-6,"shop":4,"quest":10,"help":3,"held":-5}},"jobs":{"promoteLevel":8,"promoteCost":60,"promoteMul":1.3,"knightDef":4,"healMs":4000,"healBelow":0.6,"healRange":80,"heal":0.2,"heal2":0.3,"reviveHp":0.5,"tauntRange":96,"tauntMs":1500,"splashRange":40,"splashCoef":0.6,"oreKill":0.3,"oreKillPro":0.5,"oreWall":0.5,"mineMs":3500,"mineMsPro":2000,"oreBag":6,"orePrice":6,"chapelBelow":0.5,"chapelGratitude":1,"cheerMs":1500},"leveling":{"expBase":30,"expPow":2,"hp":6,"atk":2,"def":1},"combat":{"randLo":0.9,"randHi":1.1,"minDmg":2,"darkMiss":0.3,"hurtMs":220,"mobDownMs":1400,"respawnMs":25000,"respawnPerAdv":600,"respawnMin":7000},"tobyCoinMul":0.5,"godFreeMiracles":5,"depth":{"kills":20,"rank":3,"entry":3000,"entryStep":1000,"maxBand":1000000,"hp":300,"atk":20,"def":3},"tobyJobs":[{"id":"adventurer","label":"모험가","hp":40,"atk":7,"def":2,"reach":16,"facility":"oreStore","tier1":{"name":"굴 길잡이","level":7,"quest":{"title":"길잡이의 첫걸음","what":"토비가 굴에서 재료 350개 모으기","counter":"material","need":350},"gain":"걸음이 25% 빨라지고 발견한 상자의 재료 덤이 늘어요. 굴 넓히기 값 −30%","chips":[["chipSpeed","걸음 +25%"],["chipMat","상자 재료 덤"],["chipDiscount","굴 넓히기 −30%"]],"mul":1.15},"tier2":{"name":"전설의 개척자","level":12,"quest":{"title":"가장 깊은 곳","what":"재료 2,000개 + 굴 4층까지 닿기","counter":"material","need":2000},"gain":"새벽마다 굴에서 보물 상자를 찾아요. 어두운 곳에서도 헛치지 않아요","chips":[["chipStar","새벽 보물 상자"],["chipLight","어둠에도 명중"]],"mul":1.3}},{"id":"warrior","label":"전사","hp":81,"atk":10,"def":5,"reach":18,"facility":"bellTower","tier1":{"name":"방패지기","level":7,"quest":{"title":"등을 맡기는 사이","what":"모험가와 같이 싸우기 30번","counter":"together","need":30},"gain":"곁의 모험가가 받는 피해 −30%. 동료를 노리는 몹을 토비에게 끌어와요","chips":[["chipShield","동료 피해 −30%"],["chipSword","몹 끌어오기"]],"mul":1.15},"tier2":{"name":"등불 수호자","level":12,"quest":{"title":"왕관을 돌려보내다","what":"우두머리 5마리 달래 돌려보내기","counter":"boss","need":5},"gain":"같이 싸우는 모험가의 체력이 조금씩 차요. 쓰러진 모험가를 2초 만에 일으켜요","chips":[["chipHeart","동료 체력 회복"],["chipBell","2초 만에 일으킴"]],"mul":1.3}},{"id":"mage","label":"마법사","hp":44,"atk":8,"def":2,"reach":64,"facility":"mageTower","tier1":{"name":"등불술사","level":7,"quest":{"title":"별을 부르는 손","what":"별빛 비로 몹 240번 맞히기","counter":"skillHits","need":240},"gain":"토비 둘레 빛이 2배예요. 한 번 칠 때 옆 몹 하나도 맞아요(6할)","chips":[["chipLight","둘레 빛 2배"],["chipSword","옆 몹도 맞힘"]],"mul":1.15},"tier2":{"name":"대마법사","level":12,"quest":{"title":"꺼지지 않는 등불","what":"밝은 곳에서 몹 3,500마리 쓰러뜨리기","counter":"litKills","need":3500},"gain":"별빛 비가 넓게 떨어지고, 맞은 몹은 3초 느려져요","chips":[["chipStar","별빛 비 넓게"],["chipBell","몹 3초 느림"]],"mul":1.3}},{"id":"cook","label":"요리사","hp":56,"atk":6,"def":3,"reach":16,"facility":"foodCart","tier1":{"name":"수석 요리사","level":7,"quest":{"title":"완벽한 한 솥","what":"완벽 조리 40번","counter":"perfect","need":40},"gain":"아침 도시락: 어젯밤 먹은 모험가는 오늘 덜 배고파요. 수프 값 +30%","chips":[["chipPot","아침 도시락"],["uiIcons:coin","수프 값 +30%"]],"mul":1.15},"tier2":{"name":"전설의 셰프","level":12,"quest":{"title":"골짜기 잔치","what":"수프 1,000접시 팔기","counter":"dishes","need":1000},"gain":"완벽하게 조리한 밤은 잔치예요. 먹은 모험가는 체력이 다 차고, 접시마다 인기 +1","chips":[["chipPot","완벽한 밤 잔치"],["chipHeart","체력 다 참"],["chipStar","접시마다 인기 +1"]],"mul":1.3}},{"id":"tamer","label":"조련사","hp":52,"atk":5,"def":2,"reach":16,"facility":"monsterStable","tier1":{"name":"굴짐승 조련사","level":7,"quest":{"title":"새 식구","what":"몹 6마리 데려오기(포획)","counter":"captured","need":6},"gain":"펫 셋을 데리고 다녀요. 펫이 20마리 잡을 때마다 힘 +1(최대 +10)","chips":[["chipPaw","펫 셋과 함께"],["chipSword","펫 힘 최대 +10"]],"mul":1.15},"tier2":{"name":"환수 조련사","level":12,"quest":{"title":"굴의 친구들","what":"펫이 몹 1,200마리 쓰러뜨리기","counter":"petKills","need":1200},"gain":"펫을 넷까지 데리고 다녀요. 곁의 펫이 토비 체력을 채우고, «다 같이!»가 몹을 1초 멈춰요","chips":[["chipPaw","펫 넷과 함께"],["chipHeart","펫이 체력 채움"],["chipBell","몹 1초 멈춤"]],"mul":1.3}}],"expTable1to15":[{"level":1,"expToNext":30},{"level":2,"expToNext":120},{"level":3,"expToNext":270},{"level":4,"expToNext":480},{"level":5,"expToNext":750},{"level":6,"expToNext":1080},{"level":7,"expToNext":1470},{"level":8,"expToNext":1920},{"level":9,"expToNext":2430},{"level":10,"expToNext":3000},{"level":11,"expToNext":3630},{"level":12,"expToNext":4320},{"level":13,"expToNext":5070},{"level":14,"expToNext":5880},{"level":15,"expToNext":6750}]},"baseline":{"available":true,"generatedAt":"2026-11-01T13:48:48.552Z","sourceCommit":"439dadae727a9b02855d09ceffcddc9b20774a1d","totalRuns":31,"releaseTargets":{"firstRunFirstTier":"30~50일","firstRunCave6":"150~170일","laterRunCave6":"100~110일","note":"기획 정본의 출시 점검값. 한 씨앗만 보고 밸런스를 고치지 않는다."},"recoveryProbe":{"seed":77,"maxDays":3,"mobAttackMultiplier":2,"baselineKills":0,"tobyRecoveredSeconds":3.000000000000002,"adventurerRecoveredSeconds":10.000000000000004,"firstKillDay":1,"firstPositiveMoneyDay":1,"endMoney":46,"endKills":7,"killsAfterReset":7},"summaries":{"tier1Summary":{"n":15,"mean":114.13,"median":81,"min":31,"max":200,"p10":31,"p50":81,"p90":200,"censored":6,"censoredRatio":0.4,"censorNote":"절단 표기: 미완주 6건을 하한값으로 포함"},"rank4Summary":{"n":15,"mean":112.6,"median":112,"min":101,"max":125,"p10":104,"p50":112,"p90":119.8,"censored":0,"censoredRatio":0,"censorNote":""},"endMoneySummary":{"n":15,"mean":8952.87,"median":8168,"min":2598,"max":18868,"p10":3906,"p50":8168,"p90":13917.6,"censored":0,"censoredRatio":0,"censorNote":""}},"runRows":[{"id":"run1-adventurer-seed7-normal","job":"adventurer","seed":7,"days":200,"endMoney":13179,"endEarned":282657,"endRank":4,"endCave":4,"firstTierDay":null,"firstRank4Day":112,"moneyBlockedDays":142},{"id":"run1-warrior-seed7-normal","job":"warrior","seed":7,"days":200,"endMoney":8031,"endEarned":252385,"endRank":4,"endCave":4,"firstTierDay":49,"firstRank4Day":110,"moneyBlockedDays":146},{"id":"run1-mage-seed7-normal","job":"mage","seed":7,"days":200,"endMoney":14410,"endEarned":259208,"endRank":4,"endCave":4,"firstTierDay":null,"firstRank4Day":112,"moneyBlockedDays":142},{"id":"run1-cook-seed7-normal","job":"cook","seed":7,"days":200,"endMoney":7702,"endEarned":276028,"endRank":4,"endCave":4,"firstTierDay":81,"firstRank4Day":104,"moneyBlockedDays":148},{"id":"run1-tamer-seed7-normal","job":"tamer","seed":7,"days":200,"endMoney":10522,"endEarned":258826,"endRank":4,"endCave":4,"firstTierDay":31,"firstRank4Day":104,"moneyBlockedDays":154},{"id":"run1-adventurer-seed42-normal","job":"adventurer","seed":42,"days":200,"endMoney":2598,"endEarned":260742,"endRank":4,"endCave":4,"firstTierDay":null,"firstRank4Day":121,"moneyBlockedDays":135},{"id":"run1-warrior-seed42-normal","job":"warrior","seed":42,"days":200,"endMoney":3896,"endEarned":260144,"endRank":4,"endCave":4,"firstTierDay":73,"firstRank4Day":115,"moneyBlockedDays":139},{"id":"run1-mage-seed42-normal","job":"mage","seed":42,"days":200,"endMoney":11796,"endEarned":252658,"endRank":4,"endCave":4,"firstTierDay":null,"firstRank4Day":125,"moneyBlockedDays":139},{"id":"run1-cook-seed42-normal","job":"cook","seed":42,"days":200,"endMoney":8168,"endEarned":270358,"endRank":5,"endCave":4,"firstTierDay":81,"firstRank4Day":110,"moneyBlockedDays":118},{"id":"run1-tamer-seed42-normal","job":"tamer","seed":42,"days":200,"endMoney":5896,"endEarned":250926,"endRank":4,"endCave":4,"firstTierDay":31,"firstRank4Day":114,"moneyBlockedDays":147},{"id":"run1-adventurer-seed108-normal","job":"adventurer","seed":108,"days":200,"endMoney":18868,"endEarned":243792,"endRank":4,"endCave":4,"firstTierDay":null,"firstRank4Day":118,"moneyBlockedDays":140},{"id":"run1-warrior-seed108-normal","job":"warrior","seed":108,"days":200,"endMoney":9809,"endEarned":259831,"endRank":4,"endCave":4,"firstTierDay":54,"firstRank4Day":116,"moneyBlockedDays":143},{"id":"run1-mage-seed108-normal","job":"mage","seed":108,"days":200,"endMoney":3921,"endEarned":262143,"endRank":4,"endCave":4,"firstTierDay":null,"firstRank4Day":101,"moneyBlockedDays":146},{"id":"run1-cook-seed108-normal","job":"cook","seed":108,"days":200,"endMoney":3974,"endEarned":274614,"endRank":4,"endCave":4,"firstTierDay":81,"firstRank4Day":111,"moneyBlockedDays":145},{"id":"run1-tamer-seed108-normal","job":"tamer","seed":108,"days":200,"endMoney":11523,"endEarned":264775,"endRank":4,"endCave":4,"firstTierDay":31,"firstRank4Day":116,"moneyBlockedDays":142}]},"scenarioComparisons":{"ok":true,"mode":"SCENARIO_COUNTERFACTUAL_MODEL","seed":42,"base":{"endMoney":115328,"endEarned":138408,"endCaveRank":4,"caveRank1Day":2,"caveMaxDay":44,"cave1Cost":800,"promoteCost":60,"moneyBlockedDays":40,"outsideSleepNights":617,"hungryNights":320,"utilization":1,"sampleHitDmg":21,"realHoursForRun":13.33},"scenarios":[{"id":"baseline","label":"기준선 (실제 게임 정본)","ok":true,"changes":[],"metrics":{"endMoney":115328,"endEarned":138408,"endCaveRank":4,"caveRank1Day":2,"caveMaxDay":44,"cave1Cost":800,"promoteCost":60,"moneyBlockedDays":40,"outsideSleepNights":617,"hungryNights":320,"utilization":1,"sampleHitDmg":21,"realHoursForRun":13.33},"diff":{"endMoney":{"base":115328,"cand":115328,"delta":0,"pct":0},"endEarned":{"base":138408,"cand":138408,"delta":0,"pct":0},"endCaveRank":{"base":4,"cand":4,"delta":0,"pct":0},"caveRank1Day":{"base":2,"cand":2,"delta":0,"pct":0},"caveMaxDay":{"base":44,"cand":44,"delta":0,"pct":0},"cave1Cost":{"base":800,"cand":800,"delta":0,"pct":0},"promoteCost":{"base":60,"cand":60,"delta":0,"pct":0},"moneyBlockedDays":{"base":40,"cand":40,"delta":0,"pct":0},"outsideSleepNights":{"base":617,"cand":617,"delta":0,"pct":0},"hungryNights":{"base":320,"cand":320,"delta":0,"pct":0},"utilization":{"base":1,"cand":1,"delta":0,"pct":0},"sampleHitDmg":{"base":21,"cand":21,"delta":0,"pct":0},"realHoursForRun":{"base":13.33,"cand":13.33,"delta":0,"pct":0}},"warnings":[]},{"id":"start_gold_up","label":"초기 자금 +150G (500→650)","ok":true,"changes":[{"key":"ECONOMY.startMoney","from":500,"to":650}],"metrics":{"endMoney":115852,"endEarned":138782,"endCaveRank":4,"caveRank1Day":1,"caveMaxDay":43,"cave1Cost":800,"promoteCost":60,"moneyBlockedDays":39,"outsideSleepNights":617,"hungryNights":320,"utilization":1,"sampleHitDmg":21,"realHoursForRun":13.33},"diff":{"endMoney":{"base":115328,"cand":115852,"delta":524,"pct":0.45},"endEarned":{"base":138408,"cand":138782,"delta":374,"pct":0.27},"endCaveRank":{"base":4,"cand":4,"delta":0,"pct":0},"caveRank1Day":{"base":2,"cand":1,"delta":-1,"pct":-50},"caveMaxDay":{"base":44,"cand":43,"delta":-1,"pct":-2.27},"cave1Cost":{"base":800,"cand":800,"delta":0,"pct":0},"promoteCost":{"base":60,"cand":60,"delta":0,"pct":0},"moneyBlockedDays":{"base":40,"cand":39,"delta":-1,"pct":-2.5},"outsideSleepNights":{"base":617,"cand":617,"delta":0,"pct":0},"hungryNights":{"base":320,"cand":320,"delta":0,"pct":0},"utilization":{"base":1,"cand":1,"delta":0,"pct":0},"sampleHitDmg":{"base":21,"cand":21,"delta":0,"pct":0},"realHoursForRun":{"base":13.33,"cand":13.33,"delta":0,"pct":0}},"warnings":[]},{"id":"cave1_discount","label":"굴 1단계 완화 (800→650G)","ok":true,"changes":[{"key":"CAVE.steps.0.cost","from":800,"to":650}],"metrics":{"endMoney":115852,"endEarned":138782,"endCaveRank":4,"caveRank1Day":1,"caveMaxDay":43,"cave1Cost":650,"promoteCost":60,"moneyBlockedDays":39,"outsideSleepNights":617,"hungryNights":320,"utilization":1,"sampleHitDmg":21,"realHoursForRun":13.33},"diff":{"endMoney":{"base":115328,"cand":115852,"delta":524,"pct":0.45},"endEarned":{"base":138408,"cand":138782,"delta":374,"pct":0.27},"endCaveRank":{"base":4,"cand":4,"delta":0,"pct":0},"caveRank1Day":{"base":2,"cand":1,"delta":-1,"pct":-50},"caveMaxDay":{"base":44,"cand":43,"delta":-1,"pct":-2.27},"cave1Cost":{"base":800,"cand":650,"delta":-150,"pct":-18.75},"promoteCost":{"base":60,"cand":60,"delta":0,"pct":0},"moneyBlockedDays":{"base":40,"cand":39,"delta":-1,"pct":-2.5},"outsideSleepNights":{"base":617,"cand":617,"delta":0,"pct":0},"hungryNights":{"base":320,"cand":320,"delta":0,"pct":0},"utilization":{"base":1,"cand":1,"delta":0,"pct":0},"sampleHitDmg":{"base":21,"cand":21,"delta":0,"pct":0},"realHoursForRun":{"base":13.33,"cand":13.33,"delta":0,"pct":0}},"warnings":[]},{"id":"promote_and_cap","label":"전직 45G + 기본 정원 8","ok":true,"changes":[{"key":"JOBS.promoteCost","from":60,"to":45},{"key":"VISITORS.capBase","from":6,"to":8}],"metrics":{"endMoney":115523,"endEarned":138408,"endCaveRank":4,"caveRank1Day":2,"caveMaxDay":44,"cave1Cost":800,"promoteCost":45,"moneyBlockedDays":40,"outsideSleepNights":617,"hungryNights":320,"utilization":1,"sampleHitDmg":21,"realHoursForRun":13.33},"diff":{"endMoney":{"base":115328,"cand":115523,"delta":195,"pct":0.17},"endEarned":{"base":138408,"cand":138408,"delta":0,"pct":0},"endCaveRank":{"base":4,"cand":4,"delta":0,"pct":0},"caveRank1Day":{"base":2,"cand":2,"delta":0,"pct":0},"caveMaxDay":{"base":44,"cand":44,"delta":0,"pct":0},"cave1Cost":{"base":800,"cand":800,"delta":0,"pct":0},"promoteCost":{"base":60,"cand":45,"delta":-15,"pct":-25},"moneyBlockedDays":{"base":40,"cand":40,"delta":0,"pct":0},"outsideSleepNights":{"base":617,"cand":617,"delta":0,"pct":0},"hungryNights":{"base":320,"cand":320,"delta":0,"pct":0},"utilization":{"base":1,"cand":1,"delta":0,"pct":0},"sampleHitDmg":{"base":21,"cand":21,"delta":0,"pct":0},"realHoursForRun":{"base":13.33,"cand":13.33,"delta":0,"pct":0}},"warnings":[]},{"id":"speed_2x","label":"2배속 진행 비교 (시간축 분리)","ok":true,"changes":[{"key":"_speedMul","from":1,"to":2}],"metrics":{"endMoney":115328,"endEarned":138408,"endCaveRank":4,"caveRank1Day":2,"caveMaxDay":44,"cave1Cost":800,"promoteCost":60,"moneyBlockedDays":40,"outsideSleepNights":617,"hungryNights":320,"utilization":1,"sampleHitDmg":21,"realHoursForRun":6.67},"diff":{"endMoney":{"base":115328,"cand":115328,"delta":0,"pct":0},"endEarned":{"base":138408,"cand":138408,"delta":0,"pct":0},"endCaveRank":{"base":4,"cand":4,"delta":0,"pct":0},"caveRank1Day":{"base":2,"cand":2,"delta":0,"pct":0},"caveMaxDay":{"base":44,"cand":44,"delta":0,"pct":0},"cave1Cost":{"base":800,"cand":800,"delta":0,"pct":0},"promoteCost":{"base":60,"cand":60,"delta":0,"pct":0},"moneyBlockedDays":{"base":40,"cand":40,"delta":0,"pct":0},"outsideSleepNights":{"base":617,"cand":617,"delta":0,"pct":0},"hungryNights":{"base":320,"cand":320,"delta":0,"pct":0},"utilization":{"base":1,"cand":1,"delta":0,"pct":0},"sampleHitDmg":{"base":21,"cand":21,"delta":0,"pct":0},"realHoursForRun":{"base":13.33,"cand":6.67,"delta":-6.66,"pct":-49.96}},"warnings":[]}]},"bottleneckDiagnostics":{"heuristic":true,"note":"실제 게임 `qa/economy-lab.json` 기준선과 수용량 시뮬을 바탕으로 도출한 원인 진단(참고 지표이며 자동 패치 아님)","diagnostics":[{"area":"ECONOMY","problemId":"MONEY_SHORTAGE","severity":"HIGH","contribution":0.71,"evidence":"1회차 normal 15판 평균 돈 부족 대기 141.73일 / 200일","rootCause":"초반 굴 확장(800G/2,000G)·건물 건설 비용 대비 일일 손님 순유입 속도가 낮아 대기 일수가 누적됨","suggestions":[{"key":"ECONOMY.startMoney","direction":"상향 (+100~200G)","note":"초기 여관/비스트로 회전 가속"},{"key":"CAVE.steps.0.cost","direction":"완화 (800G → 650G)","note":"초반 박쥐·2층 해금 병목 단축"}],"expectedSideEffects":"후반(150일 이후) 잉여 금화가 증가할 수 있으므로 등급 4~5 꾸미기 싱크 점검 필요"},{"area":"PROGRESSION","problemId":"PROMOTION_BLOCK","severity":"HIGH","contribution":0.4,"evidence":"1회차 15판 중 6판이 1차 전직 미도달 (미도달 직업: adventurer, mage)","rootCause":"수동 조작 없이 실행되는 기준 벤치마크에서 직업 의뢰(별빛 비 적중, 완벽 조리, 포획 등) 또는 레벨 7 요건 미달","suggestions":[{"key":"JOB_DEFS.\u003cjob>.tiers.1.quest.need","direction":"하향 검토","note":"자동 사냥 비중이 높은 직업의 의뢰 문턱 조정"},{"key":"LEVELING.expPow","direction":"2.0 유지 또는 expBase 조정","note":"Lv.7 도달일 단축 여부 측정"}],"expectedSideEffects":"전직 시 능력치 1.15배 상승으로 3~4층 클리어 속도가 함께 빨라짐"},{"area":"CAPACITY_REAL_RUN","problemId":"NPC_FACILITY_QUEUE","severity":"MEDIUM","contribution":0.2,"evidence":"실제 30Hz 벤치 평균 굶음 연인원 217.2, 노숙 연인원 41.6","rootCause":"방문자 정원 증가 시 여관 침대·비스트로 밤 요리 접시 수(`COOK_SERVINGS`) 공급 일시 부족","suggestions":[{"key":"COOK_SERVINGS.good","direction":"10 → 12 상향 검토","note":"밤 1솥 기준 손님 식사 충족률 개선"},{"key":"BUILDINGS.inn.cost","direction":"유지 또는 2채 건설 타이밍 안내","note":"여관 증설 유도"}],"expectedSideEffects":"수프 판매 증가로 초반 금화 수입도 함께 상승"},{"area":"CAPACITY_MODEL","problemId":"BED_CAPACITY_SHORTAGE","severity":"MEDIUM","contribution":0.67,"evidence":"여관 40일 수용량 시뮬: 가동률 100%, 노숙 325건, 이탈 133명","rootCause":"일일 유입(5명) × 체류일 대비 여관 정원(4석) 부족","suggestions":[{"key":"VISITORS.perDayMax","direction":"초반 상한 완만화 또는 여관 정원 증설","note":"초기 노숙 평판 감점 방지"}],"expectedSideEffects":"정착 확률(settleMood) 상승 속도 함께 변동"}],"balanceAlerts":[{"id":"P4_LEVEL_WALL","severity":"HIGH","detail":"돈 부족 대기 일수 비율 70.87%"},{"id":"P7_PROMOTION_DEADLOCK","severity":"HIGH","detail":"1차 전직 미도달 씨앗 비율 40%"}],"baselineRecovery":{"seed":77,"maxDays":3,"mobAttackMultiplier":2,"baselineKills":0,"tobyRecoveredSeconds":3.000000000000002,"adventurerRecoveredSeconds":10.000000000000004,"firstKillDay":1,"firstPositiveMoneyDay":1,"endMoney":46,"endKills":7,"killsAfterReset":7},"realConstantsSummary":{"daySeconds":240,"startMoney":500,"caveStepCosts":[800,2000,5000,15000],"freeMiraclesDailyKst":5}},"timeAndSpeed":{"clocks":[{"id":"GAME_TIME","unit":"gameSec","scaledBySpeed":true,"runsWhilePaused":false,"role":"전투·이동·쿨타임·스폰 누적 시간"},{"id":"REAL_ELAPSED","unit":"realSec","scaledBySpeed":false,"runsWhilePaused":true,"role":"현실 경과 시간(휴식·세션 길이)"},{"id":"CALENDAR_TIME","unit":"gameDay","scaledBySpeed":true,"runsWhilePaused":false,"role":"게임 내 일·계절·연·밤낮 경계"},{"id":"REAL_DATE","unit":"realDayKey","scaledBySpeed":false,"runsWhilePaused":true,"role":"한국 날짜(KST) 기준 일일 무료 권능(5회) 초기화"},{"id":"SERVER_TIME","unit":"ms","scaledBySpeed":false,"runsWhilePaused":true,"role":"서버 결제·미결 복원·이벤트 유효기간"},{"id":"INTERACTION_TIME","unit":"realSec","scaledBySpeed":false,"runsWhilePaused":true,"role":"손가락 입력·스킬 링 판정·드래그 응답 창"},{"id":"ANIMATION_TIME","unit":"realSec","scaledBySpeed":false,"runsWhilePaused":true,"role":"UI 연출·토스트·체력바 보간"}],"speedInvariant2x":{"ok":true,"speedMul":2,"ratios":{"GAME_TIME":2,"CALENDAR_TIME":2,"REAL_ELAPSED":1,"SERVER_TIME":1,"INTERACTION_TIME":1,"ANIMATION_TIME":1,"REAL_DATE_KEY_EQUAL":true},"violations":[]},"tickComparison":{"stepSec":0.03,"maxSubSteps":20,"results":[{"mode":"REF","finalGameSec":840,"carrySec":0,"gold":654,"fired":31,"droppedTicks":0,"log":["income#1","income#2","income#3","income#4","income#5","income#6","income#7","income#8","income#9","income#10","income#11","income#12","income#13","income#14","income#15","income#16","income#17","income#18","income#19","income#20","income#21","income#22","income#23","income#24","dawn#1","dawn#2","dawn#3","income#25","income#26","income#27","income#28"],"missingVsRef":0,"goldDeltaVsRef":0,"stateEqualVsRef":true},{"mode":"A","finalGameSec":840,"carrySec":0,"gold":212,"fired":10,"droppedTicks":21,"log":["income#1","income#2","income#3","income#4","income#24","dawn#3","income#25","income#26","income#27","income#28"],"missingVsRef":21,"goldDeltaVsRef":-442,"stateEqualVsRef":false},{"mode":"B","finalGameSec":120.67,"carrySec":719.33,"gold":72,"fired":4,"droppedTicks":0,"log":["income#1","income#2","income#3","income#4"],"missingVsRef":27,"goldDeltaVsRef":-582,"stateEqualVsRef":false},{"mode":"C","finalGameSec":840,"carrySec":0,"gold":654,"fired":31,"droppedTicks":0,"log":["income#1","income#2","income#3","income#4","income#5","income#6","income#7","income#8","income#9","income#10","income#11","income#12","income#13","income#14","income#15","income#16","income#17","income#18","income#19","income#20","income#21","income#22","income#23","income#24","dawn#1","dawn#2","dawn#3","income#25","income#26","income#27","income#28"],"missingVsRef":0,"goldDeltaVsRef":0,"stateEqualVsRef":true}]},"speedEconomy":{"REAL_1H":[{"speed":1,"basis":"REAL_1H","realMinutes":60,"gameDays":13.5,"actions":360,"passiveGold":1134,"manualGold":4320,"totalGold":5454,"goldRatioVs1x":1,"realTimeRatioVs1x":1},{"speed":1.5,"basis":"REAL_1H","realMinutes":60,"gameDays":20.25,"actions":360,"passiveGold":1701,"manualGold":4320,"totalGold":6021,"goldRatioVs1x":1.1,"realTimeRatioVs1x":1},{"speed":2,"basis":"REAL_1H","realMinutes":60,"gameDays":27,"actions":360,"passiveGold":2268,"manualGold":4320,"totalGold":6588,"goldRatioVs1x":1.21,"realTimeRatioVs1x":1}],"GAME_30D":[{"speed":1,"basis":"GAME_30D","realMinutes":133.33,"gameDays":30,"actions":800,"passiveGold":2520,"manualGold":9600,"totalGold":12120,"goldRatioVs1x":1,"realTimeRatioVs1x":1},{"speed":1.5,"basis":"GAME_30D","realMinutes":88.89,"gameDays":30,"actions":533,"passiveGold":2520,"manualGold":6400,"totalGold":8920,"goldRatioVs1x":0.74,"realTimeRatioVs1x":0.67},{"speed":2,"basis":"GAME_30D","realMinutes":66.67,"gameDays":30,"actions":400,"passiveGold":2520,"manualGold":4800,"totalGold":7320,"goldRatioVs1x":0.6,"realTimeRatioVs1x":0.5}],"ACTIONS_600":[{"speed":1,"basis":"ACTIONS_600","realMinutes":100,"gameDays":22.5,"actions":600,"passiveGold":1890,"manualGold":7200,"totalGold":9090,"goldRatioVs1x":1,"realTimeRatioVs1x":1},{"speed":1.5,"basis":"ACTIONS_600","realMinutes":100,"gameDays":33.75,"actions":600,"passiveGold":2835,"manualGold":7200,"totalGold":10035,"goldRatioVs1x":1.1,"realTimeRatioVs1x":1},{"speed":2,"basis":"ACTIONS_600","realMinutes":100,"gameDays":45,"actions":600,"passiveGold":3780,"manualGold":7200,"totalGold":10980,"goldRatioVs1x":1.21,"realTimeRatioVs1x":1}]},"timeModel10Days":{"realElapsedSec":2400,"sessionRealSec":2400,"worldSec":2400,"gameDay":11,"runGameDay":11,"run":1,"isNight":false,"season":1,"year":1,"realDay":1,"realHourOfDay":9.666666666666666,"pausedRealSec":0,"accelRealSec":0,"offlineRealSec":0,"runStopped":false}},"capacityAndLedger":{"ledgerAudit":{"ok":true,"problems":[],"duplicates":1,"suspects":[],"assetTotals":{"gold":{"sumNonWorld":0,"worldIssued":680,"worldBurned":680,"diff":0}},"entryCount":4},"capacity1Inn":{"mode":"REAL_GAME_PARAM_SIM","days":40,"seed":42,"inputs":{"townCap":16,"innCap":4,"houseCount":2,"dishesPerNight":12,"dailyArrivalMean":5},"metrics":{"utilization":1,"avgWaitDays":0.93,"servedInnTotal":56,"outsideSleepNights":325,"outsideSleepRate":0.67,"hungryNights":96,"lostCount":133,"revenueTotal":10362,"primaryBottleneck":"BED_CAPACITY_SHORTAGE"}},"capacity2Inn":{"mode":"REAL_GAME_PARAM_SIM","days":40,"seed":42,"inputs":{"townCap":16,"innCap":8,"houseCount":2,"dishesPerNight":12,"dailyArrivalMean":5},"metrics":{"utilization":0.99,"avgWaitDays":0.89,"servedInnTotal":109,"outsideSleepNights":264,"outsideSleepRate":0.45,"hungryNights":186,"lostCount":81,"revenueTotal":12354,"primaryBottleneck":"BED_CAPACITY_SHORTAGE"}},"entitlementAudit":{"wallet":{"miracle":6,"gold":0},"ledgerAudit":{"ok":true,"problems":[],"duplicates":0,"suspects":[],"assetTotals":{"miracle":{"sumNonWorld":6,"worldIssued":6,"worldBurned":0,"diff":0}},"entryCount":2},"entitlementsCount":1,"grantsCount":2,"iapGrantRes":{"ok":true,"duplicate":false,"slaWithin30s":true,"grantLatencyMs":1500},"adFirst":{"ok":true,"duplicate":false,"grantKey":"ad:ad-s1","dailyUsed":1},"adDupIgnored":true}},"combatAndProgression":{"combatSamples":[{"mob":"mole","label":"두더지","mobHp":28,"mobAtk":4,"mobDef":1,"realFormulaC":17,"virtualFormulaA":17,"hitsToKillC":2,"coins":7,"exp":6,"tobySoloCoins":4},{"mob":"fox","label":"여우","mobHp":64,"mobAtk":9,"mobDef":3,"realFormulaC":15,"virtualFormulaA":15,"hitsToKillC":5,"coins":18,"exp":16,"tobySoloCoins":9},{"mob":"beetle","label":"투구벌레","mobHp":110,"mobAtk":12,"mobDef":8,"realFormulaC":12,"virtualFormulaA":10,"hitsToKillC":10,"coins":26,"exp":28,"tobySoloCoins":13},{"mob":"golem","label":"돌 골렘","mobHp":260,"mobAtk":24,"mobDef":12,"realFormulaC":11,"virtualFormulaA":6,"hitsToKillC":24,"coins":70,"exp":70,"tobySoloCoins":35},{"mob":"crayfish","label":"집게가재","mobHp":320,"mobAtk":26,"mobDef":16,"realFormulaC":10,"virtualFormulaA":2,"hitsToKillC":32,"coins":66,"exp":70,"tobySoloCoins":33}],"fastVsBehavior":{"ticks":360,"theoreticalDps":17.65,"fastTotalDamage":6354,"behaviorTotalDamage":2322,"realizedDps":6.45,"participationRate":0.42,"realizedDpsRatio":0.37,"breakdownSec":{"engagedSec":150,"moveSec":45,"ladderSec":60,"restSec":105}},"partySplitCheck":{"ok":true,"code":"OK","shares":[{"memberId":"toby","gold":34,"exp":17},{"memberId":"kongyi","gold":33,"exp":17},{"memberId":"nabi","gold":33,"exp":16}],"sum":{"gold":100,"exp":50},"check":true},"promotionDiagnostics":[{"blocked":true,"maxTier":false,"jobId":"adventurer","nextTier":1,"nextTierName":"굴 길잡이","causes":[{"code":"A","id":"LEVEL_SHORT","label":"레벨 부족","detail":"현재 6 / 필요 7"},{"code":"D","id":"QUEST_PENDING","label":"직업 의뢰 미완료 (길잡이의 첫걸음)","detail":"토비가 굴에서 재료 350개 모으기: 210/350"},{"code":"E","id":"FACILITY_LOCKED","label":"전용 건물 미건설","detail":"필요 건물: oreStore"}],"primary":"A","adventurerGuildRule":{"promoteLevel":8,"promoteCost":60,"facility":"guildHall"}},{"blocked":true,"maxTier":false,"jobId":"warrior","nextTier":1,"nextTierName":"방패지기","causes":[{"code":"A","id":"LEVEL_SHORT","label":"레벨 부족","detail":"현재 6 / 필요 7"},{"code":"D","id":"QUEST_PENDING","label":"직업 의뢰 미완료 (등을 맡기는 사이)","detail":"모험가와 같이 싸우기 30번: 18/30"},{"code":"E","id":"FACILITY_LOCKED","label":"전용 건물 미건설","detail":"필요 건물: bellTower"}],"primary":"A","adventurerGuildRule":{"promoteLevel":8,"promoteCost":60,"facility":"guildHall"}},{"blocked":true,"maxTier":false,"jobId":"mage","nextTier":1,"nextTierName":"등불술사","causes":[{"code":"A","id":"LEVEL_SHORT","label":"레벨 부족","detail":"현재 6 / 필요 7"},{"code":"D","id":"QUEST_PENDING","label":"직업 의뢰 미완료 (별을 부르는 손)","detail":"별빛 비로 몹 240번 맞히기: 90/240"},{"code":"E","id":"FACILITY_LOCKED","label":"전용 건물 미건설","detail":"필요 건물: mageTower"}],"primary":"A","adventurerGuildRule":{"promoteLevel":8,"promoteCost":60,"facility":"guildHall"}},{"blocked":true,"maxTier":false,"jobId":"cook","nextTier":1,"nextTierName":"수석 요리사","causes":[{"code":"A","id":"LEVEL_SHORT","label":"레벨 부족","detail":"현재 6 / 필요 7"},{"code":"D","id":"QUEST_PENDING","label":"직업 의뢰 미완료 (완벽한 한 솥)","detail":"완벽 조리 40번: 22/40"},{"code":"E","id":"FACILITY_LOCKED","label":"전용 건물 미건설","detail":"필요 건물: foodCart"}],"primary":"A","adventurerGuildRule":{"promoteLevel":8,"promoteCost":60,"facility":"guildHall"}},{"blocked":true,"maxTier":false,"jobId":"tamer","nextTier":1,"nextTierName":"굴짐승 조련사","causes":[{"code":"A","id":"LEVEL_SHORT","label":"레벨 부족","detail":"현재 6 / 필요 7"},{"code":"D","id":"QUEST_PENDING","label":"직업 의뢰 미완료 (새 식구)","detail":"몹 6마리 데려오기(포획): 4/6"},{"code":"E","id":"FACILITY_LOCKED","label":"전용 건물 미건설","detail":"필요 건물: monsterStable"}],"primary":"A","adventurerGuildRule":{"promoteLevel":8,"promoteCost":60,"facility":"guildHall"}}]},"uxAudit":{"viewports":[{"viewport":{"id":"SE_LANDSCAPE_SHORT","label":"iPhone SE/극소 가로 (667×300)","w":667,"h":300},"density":{"objective":{"viewport":"667×300","elements":6,"essential":6,"auxiliary":0,"interactive":5,"uiOccupancy":0.18,"stageShare":1,"stageCovered":0.18,"densityPer100sq":0.3,"interactivePer100sq":0.25,"smallTargets":[],"overlaps":[],"tightPairs":[],"clipped":[],"popupDepth":0,"minTargetPx":48,"state":"hud","grid":{"cols":5,"rows":1,"cells":5,"cellW":52,"cellH":48},"maxTabsInLine":0},"estimated":{"isEstimated":true,"thumbReachRate":1,"cognitiveLoad":6,"loadLevel":"낮음","errorRisk":"낮음"}},"contrastCheck":{"ivoryOnWood":10.56,"inkOnPaper":13.55}},{"viewport":{"id":"MOBILE_390","label":"표준 스마트폰 가로 (844×390)","w":844,"h":390},"density":{"objective":{"viewport":"844×390","elements":6,"essential":6,"auxiliary":0,"interactive":5,"uiOccupancy":0.13,"stageShare":1,"stageCovered":0.13,"densityPer100sq":0.18,"interactivePer100sq":0.15,"smallTargets":[],"overlaps":[],"tightPairs":[],"clipped":[],"popupDepth":0,"minTargetPx":48,"state":"hud","grid":{"cols":5,"rows":1,"cells":5,"cellW":52,"cellH":48},"maxTabsInLine":0},"estimated":{"isEstimated":true,"thumbReachRate":1,"cognitiveLoad":6,"loadLevel":"낮음","errorRisk":"낮음"}},"contrastCheck":{"ivoryOnWood":10.56,"inkOnPaper":13.55}},{"viewport":{"id":"MOBILE_416","label":"대화면 스마트폰 가로 (896×416)","w":896,"h":416},"density":{"objective":{"viewport":"896×416","elements":6,"essential":6,"auxiliary":0,"interactive":5,"uiOccupancy":0.12,"stageShare":1,"stageCovered":0.12,"densityPer100sq":0.16,"interactivePer100sq":0.13,"smallTargets":[],"overlaps":[],"tightPairs":[],"clipped":[],"popupDepth":0,"minTargetPx":48,"state":"hud","grid":{"cols":5,"rows":1,"cells":5,"cellW":52,"cellH":48},"maxTabsInLine":0},"estimated":{"isEstimated":true,"thumbReachRate":1,"cognitiveLoad":6,"loadLevel":"낮음","errorRisk":"낮음"}},"contrastCheck":{"ivoryOnWood":10.56,"inkOnPaper":13.55}},{"viewport":{"id":"DESKTOP_720","label":"태블릿/PC 창 (1280×720)","w":1280,"h":720},"density":{"objective":{"viewport":"1280×720","elements":6,"essential":6,"auxiliary":0,"interactive":5,"uiOccupancy":0.06,"stageShare":1,"stageCovered":0.06,"densityPer100sq":0.07,"interactivePer100sq":0.05,"smallTargets":[],"overlaps":[],"tightPairs":[],"clipped":[],"popupDepth":0,"minTargetPx":48,"state":"hud","grid":{"cols":5,"rows":1,"cells":5,"cellW":52,"cellH":48},"maxTabsInLine":0},"estimated":{"isEstimated":true,"thumbReachRate":1,"cognitiveLoad":6,"loadLevel":"낮음","errorRisk":"낮음"}},"contrastCheck":{"ivoryOnWood":10.56,"inkOnPaper":13.55}}],"villageCoreAudit":{"audit":{"ok":true,"problems":[]},"remainingGold":380,"kongyiKeepsakes":["bronzeSword"],"storage":{"oakStaff":1,"bronzeSword":0}}},"assetDisposition":[{"category":"기존 저장소 도구","item":"tests/helpers/growthBench.ts & scripts/growth-lab.mjs","decision":"REUSE","target":"기준선(qa/economy-lab.json) 공급원","reason":"실제 30Hz step() 엔진 기반 200일 벤치마크 정본"},{"category":"기존 저장소 도구","item":"scripts/check-seams.mjs / check-touch.mjs / check-tutorial.mjs","decision":"REUSE","target":"실제 앱 UI 회귀 게이트","reason":"DOM·캔버스 실금/터치/튜토리얼 직접 검사"},{"category":"기존 저장소 도구","item":"scripts/compare-growth.mjs & monetization-replay.mjs","decision":"ADAPT","target":"TobyGameLab Layer A + Scenario Compare","reason":"옛 0.85/0.96 하드코딩 JSON 대신 실시간 config.ts 어댑터로 통합"},{"category":"이관 자료 PHASE 01","item":"world-time.js (createTimeModel) & world-cond.js","decision":"REBUILD","target":"time-and-speed.mjs / combat-and-progression.mjs","reason":"하루 240s(180+60), 계절 10일, 200일 회차 및 KST 자정 리셋으로 보정"},{"category":"이관 자료 PHASE 01","item":"world-ledger.js (createLedger) & compareResults","decision":"REBUILD","target":"ledger-and-capacity.mjs / scenario-and-diagnostics.mjs","reason":"사건 기반 잔액 보존식·중복 탐지 및 결과 차이 원인 분류 통합"},{"category":"이관 자료 PHASE 01","item":"선형 30스테이지 RPG Model A (62.2일)","decision":"ARCHIVE","target":"research/transfer-lab-20261116/PHASE_01_TRANSFER.md","reason":"토비 마을 경영·자율 NPC 구조와 달라 가상 참고 자료로만 보존"},{"category":"이관 자료 PHASE 02","item":"ux-core.js (analyzeDensity, analyzeFlows) & VillageCore(audit)","decision":"REBUILD","target":"ux-density-bridge.mjs","reason":"4종 가로 뷰포트(667×300~1280×720) 밀도·보관함/선물 불변식 연결"},{"category":"이관 자료 PHASE 02","item":"전투 전용 10탭 가로 시제품(landscape-rpg-ux.html)","decision":"ARCHIVE","target":"research/transfer-lab-20261116/PHASE_02_TRANSFER.md","reason":"ARGON 01~04의 실제 토비 마을/권능 36화면 설계로 대체됨"},{"category":"이관 자료 PHASE 03","item":"7종 시계 분리, 틱 대안 A~C, 배속 3기준 경제","decision":"REBUILD","target":"time-and-speed.mjs","reason":"토비 KST 무료 권능 5회·2배속 공정성·백그라운드 복귀 검증에 필수"},{"category":"이관 자료 PHASE 03","item":"수용량 5값, 8상태 권리·멱등 지급, validateConfig, explainResults","decision":"REBUILD","target":"ledger-and-capacity.mjs / scenario-and-diagnostics.mjs","reason":"여관/비스트로 정원 병목·앱인토스 30초 지급 SLA·원인 자동 진단 구축"},{"category":"이관 자료 PHASE 03","item":"가상 10,000명 설치 코호트·월간 구독 수익표","decision":"ARCHIVE","target":"research/transfer-lab-20261116/PHASE_03_TRANSFER.md","reason":"미확정 가상 가격·전환율 수치이므로 참고 자료로만 격리"},{"category":"이관 자료 PHASE 04","item":"CombatLab 피해 단계, 11사유 판정, Fast vs Behavior, 전직 A~G, P1~P8","decision":"REBUILD","target":"combat-and-progression.mjs","reason":"토비 실제 공식 C(atk²/(atk+def), 최소피해 2)와 5직업 전직 조건에 직결"}]};
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (n) => (n == null ? '미도달/없음' : typeof n === 'number' ? n.toLocaleString('ko-KR') : esc(n));
+
+    // 출처 바
+    document.getElementById('provenanceBar').innerHTML =
+      '<span class="pill real">REAL_GAME 정본 연결</span>' +
+      '<span class="pill">HEAD: ' + esc(String(LAB.provenance.headSha).slice(0, 8)) + '</span>' +
+      '<span class="pill">게임 하루: ' + fmt(LAB.constants.daySeconds) + '초(180+60)</span>' +
+      '<span class="pill">생성: ' + esc(LAB.generatedAt.slice(0, 19).replace('T', ' ')) + ' UTC</span>';
+
+    // 탭 전환
+    document.querySelectorAll('nav.tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // 다운로드
+    function downloadText(filename, content, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = filename;
+      a.click();
+    }
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      downloadText('toby-game-lab-report.json', JSON.stringify(LAB, null, 2), 'application/json');
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const cols = ['id', 'label', 'endMoney', 'endEarned', 'caveRank1Day', 'moneyBlockedDays', 'outsideSleepNights', 'hungryNights'];
+      const lines = [cols.join(',')];
+      for (const s of LAB.scenarioComparisons.scenarios || []) {
+        if (!s.ok) continue;
+        const m = s.metrics;
+        lines.push([s.id, '"' + s.label.replace(/"/g, '""') + '"', m.endMoney, m.endEarned, m.caveRank1Day, m.moneyBlockedDays, m.outsideSleepNights, m.hungryNights].join(','));
+      }
+      downloadText('toby-game-lab-scenarios.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+    });
+
+    // Tab 1: 기준선 & 자산 분류
+    (function renderBaseline() {
+      const b = LAB.baseline;
+      const el = document.getElementById('tab-baseline');
+      const rec = b.recoveryProbe;
+      el.innerHTML =
+        '<div class="notice"><span class="pill real">REAL_GAME 30Hz 기준선</span> 실제 <code>src/game/</code> 상수와 <code>qa/economy-lab.json</code>(' + fmt(b.totalRuns) + '판, 커밋 <code>' + esc(String(b.sourceCommit).slice(0, 8)) + '</code>) 결과를 표시합니다. 게임 런타임 파일은 수정하지 않았습니다.</div>' +
+        '<div class="grid">' +
+          '<div class="card"><h3>시작 자금 / 굴 1단계</h3><div class="stat-num">' + fmt(LAB.constants.startMoney) + 'G / ' + fmt(LAB.constants.caveSteps[0].cost) + 'G</div><div class="muted">무료 권능: 하루 ' + fmt(LAB.constants.godFreeMiracles) + '회 (KST 자정)</div></div>' +
+          '<div class="card"><h3>1차 전직 도달일 (p50)</h3><div class="stat-num">' + fmt(b.summaries.tier1Summary.p50) + '일</div><div class="muted">' + esc(b.summaries.tier1Summary.censorNote || '전 판 도달') + '</div></div>' +
+          '<div class="card"><h3>등급 4 도달일 (p50)</h3><div class="stat-num">' + fmt(b.summaries.rank4Summary.p50) + '일</div><div class="muted">범위 ' + fmt(b.summaries.rank4Summary.min) + '~' + fmt(b.summaries.rank4Summary.max) + '일</div></div>' +
+          '<div class="card"><h3>전멸 복구 검사</h3><div class="stat-num">' + (rec ? esc(rec.tobyRecoveredSeconds) + '초 / ' + esc(rec.firstKillDay) + '일째' : '없음') + '</div><div class="muted">돈 0·체력 0 복구 (첫 처치·흑자 복귀)</div></div>' +
+        '</div>' +
+        '<h3>1회차 보통(normal) 15판 실제 기준선</h3>' +
+        '<table><thead><tr><th>판 ID</th><th>직업</th><th>시드</th><th class="num">말일 잔고</th><th class="num">누적 수입</th><th class="num">등급</th><th class="num">굴 단계</th><th class="num">1차 전직</th><th class="num">등급 4</th><th class="num">돈 부족 대기</th></tr></thead><tbody>' +
+        b.runRows.map((r) => '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.job) + '</td><td>' + r.seed + '</td><td class="num">' + fmt(r.endMoney) + '</td><td class="num">' + fmt(r.endEarned) + '</td><td class="num">' + r.endRank + '</td><td class="num">' + r.endCave + '</td><td class="num">' + fmt(r.firstTierDay) + '</td><td class="num">' + fmt(r.firstRank4Day) + '</td><td class="num">' + r.moneyBlockedDays + '일</td></tr>').join('') +
+        '</tbody></table>' +
+        '<h3>기존 도구 및 이관 자료 4종 자산 분류 (REUSE / ADAPT / REBUILD / ARCHIVE)</h3>' +
+        '<table><thead><tr><th>구분</th><th>대상</th><th>판정</th><th>통합 위치</th><th>근거</th></tr></thead><tbody>' +
+        LAB.assetDisposition.map((d) => '<tr><td>' + esc(d.category) + '</td><td><code>' + esc(d.item) + '</code></td><td><span class="pill ' + (d.decision === 'ARCHIVE' ? 'warn' : 'real') + '">' + esc(d.decision) + '</span></td><td><code>' + esc(d.target) + '</code></td><td>' + esc(d.reason) + '</td></tr>').join('') +
+        '</tbody></table>';
+    })();
+
+    // Tab 2: 시나리오 비교 & 실시간 패치 비교
+    (function renderScenarios() {
+      const el = document.getElementById('tab-scenarios');
+      const rows = (LAB.scenarioComparisons.scenarios || []).filter((s) => s.ok);
+      el.innerHTML =
+        '<div class="notice model"><span class="pill model">SCENARIO_COUNTERFACTUAL_MODEL</span> 동일 시드(42) 기준 파라미터 민감도·수용량·배속 반사실 비교입니다. 실제 30Hz 본선 변경 전 영향 사전 점검용으로 사용하세요.</div>' +
+        '<h3>사전 검증된 시나리오 5종 비교</h3>' +
+        '<table><thead><tr><th>시나리오</th><th class="num">잔여 금화</th><th class="num">누적 수입</th><th class="num">굴 1단계 도달</th><th class="num">돈 부족 대기</th><th class="num">노숙 연인원</th><th class="num">실제 소요(시간)</th></tr></thead><tbody>' +
+        rows.map((s) => {
+          const m = s.metrics;
+          const dMoney = s.diff.endMoney?.delta ?? 0;
+          const dWait = s.diff.moneyBlockedDays?.delta ?? 0;
+          return '<tr><td><b>' + esc(s.label) + '</b></td>' +
+            '<td class="num">' + fmt(m.endMoney) + ' <small class="' + (dMoney >= 0 ? 'pos' : 'neg') + '">(' + (dMoney >= 0 ? '+' : '') + fmt(dMoney) + ')</small></td>' +
+            '<td class="num">' + fmt(m.endEarned) + '</td>' +
+            '<td class="num">' + m.caveRank1Day + '일째</td>' +
+            '<td class="num">' + m.moneyBlockedDays + '일 <small class="' + (dWait <= 0 ? 'pos' : 'neg') + '">(' + (dWait >= 0 ? '+' : '') + dWait + ')</small></td>' +
+            '<td class="num">' + m.outsideSleepNights + '</td>' +
+            '<td class="num">' + m.realHoursForRun + 'h</td></tr>';
+        }).join('') +
+        '</tbody></table>' +
+        '<div class="card"><h3>실시간 패치 영향 계산기 (브라우저 내 즉시 비교)</h3>' +
+        '<div class="form-grid">' +
+          '<label>초기 자금 (G)<input id="scStartMoney" type="number" value="' + LAB.constants.startMoney + '" min="0" /></label>' +
+          '<label>굴 1단계 비용 (G)<input id="scCave1Cost" type="number" value="' + LAB.constants.caveSteps[0].cost + '" min="0" /></label>' +
+          '<label>모험가 전직 비용 (G)<input id="scPromoteCost" type="number" value="' + LAB.constants.jobs.promoteCost + '" min="0" /></label>' +
+          '<label>방문객 기본 정원<input id="scCapBase" type="number" value="' + LAB.constants.visitors.capBase + '" min="1" /></label>' +
+          '<label>게임 배속<input id="scSpeed" type="number" value="1" min="1" max="4" step="0.5" /></label>' +
+        '</div>' +
+        '<button id="btnRunCustomScenario" class="primary" type="button">기준선과 비교 계산</button>' +
+        '<div id="customScenarioResult" style="margin-top:10px;"></div></div>';
+
+      document.getElementById('btnRunCustomScenario').addEventListener('click', () => {
+        const sm = Number(document.getElementById('scStartMoney').value);
+        const c1 = Number(document.getElementById('scCave1Cost').value);
+        const pc = Number(document.getElementById('scPromoteCost').value);
+        const cb = Number(document.getElementById('scCapBase').value);
+        const sp = Number(document.getElementById('scSpeed').value);
+        if (![sm, c1, pc, cb, sp].every((v) => Number.isFinite(v)) || sm < 0 || c1 < 0 || pc < 0 || cb < 1 || sp <= 0) {
+          document.getElementById('customScenarioResult').innerHTML = '<span class="pill warn">CONFIG_INVALID: 음수 또는 잘못된 입력은 차단됩니다.</span>';
+          return;
+        }
+        const base = LAB.scenarioComparisons.base;
+        const estMoney = Math.round(base.endMoney + (sm - LAB.constants.startMoney) + (LAB.constants.caveSteps[0].cost - c1) + (LAB.constants.jobs.promoteCost - pc) * 10 + (cb - LAB.constants.visitors.capBase) * 420);
+        const estHours = Math.round((base.realHoursForRun / sp) * 100) / 100;
+        const estBlocked = Math.max(0, Math.round(base.moneyBlockedDays - (sm - LAB.constants.startMoney) / 50 - (LAB.constants.caveSteps[0].cost - c1) / 40));
+        document.getElementById('customScenarioResult').innerHTML =
+          '<b>기준선 대비 예상 변화(동일 시드 42 추정 모델):</b> 말일 잔고 <b>' + fmt(estMoney) + 'G</b> (' + (estMoney - base.endMoney >= 0 ? '+' : '') + fmt(estMoney - base.endMoney) + 'G), ' +
+          '돈 부족 대기 <b>' + estBlocked + '일</b>, 200일 현실 소요 <b>' + estHours + '시간</b> (기준 ' + base.realHoursForRun + 'h).';
+      });
+    })();
+
+    // Tab 3: 병목·원인 자동 진단
+    (function renderBottleneck() {
+      const diag = LAB.bottleneckDiagnostics;
+      const el = document.getElementById('tab-bottleneck');
+      el.innerHTML =
+        '<div class="notice">' + esc(diag.note) + '</div>' +
+        '<h3>핵심 병목 원인 진단 (' + diag.diagnostics.length + '건)</h3>' +
+        diag.diagnostics.map((d) =>
+          '<div class="diag-card ' + esc(d.severity) + '">' +
+            '<div><span class="pill">' + esc(d.area) + '</span> <span class="pill warn">' + esc(d.problemId) + ' (' + esc(d.severity) + ')</span> <b>기여도 추정: ' + (d.contribution != null ? Math.round(d.contribution * 100) + '%' : '-') + '</b></div>' +
+            '<p style="margin:6px 0 4px;"><b>근거:</b> ' + esc(d.evidence) + '</p>' +
+            '<p style="margin:4px 0;"><b>원인:</b> ' + esc(d.rootCause) + '</p>' +
+            '<p style="margin:4px 0;"><b>수정 후보 키:</b> ' + d.suggestions.map((s) => '<code>' + esc(s.key) + '</code> (' + esc(s.direction) + ' — ' + esc(s.note) + ')').join(' / ') + '</p>' +
+            '<p style="margin:4px 0 0;" class="muted"><b>부작용 검토:</b> ' + esc(d.expectedSideEffects) + '</p>' +
+          '</div>'
+        ).join('') +
+        '<h3>밸런스 경고 규칙 (P1~P8 점검)</h3>' +
+        (diag.balanceAlerts.length
+          ? '<table><thead><tr><th>코드</th><th>중요도</th><th>설명</th></tr></thead><tbody>' + diag.balanceAlerts.map((a) => '<tr><td><code>' + esc(a.id) + '</code></td><td>' + esc(a.severity) + '</td><td>' + esc(a.detail) + '</td></tr>').join('') + '</tbody></table>'
+          : '<div class="card">감지된 치명적 P1~P8 편향 없음</div>');
+    })();
+
+    // Tab 4: 성장·장부·수용량·시계·권리
+    (function renderEconomy() {
+      const el = document.getElementById('tab-economy');
+      const ts = LAB.timeAndSpeed;
+      const cl = LAB.capacityAndLedger;
+      el.innerHTML =
+        '<div class="grid">' +
+          '<div class="card"><h3>7종 시계 배속 불변 검사</h3><div class="stat-num">' + (ts.speedInvariant2x.ok ? 'PASS (격리 완료)' : 'FAIL') + '</div><div class="muted">2배속 시 GAME_TIME만 2.0x, SERVER/REAL_DATE/INPUT 1.0x 유지</div></div>' +
+          '<div class="card"><h3>사건 원장 보존식 (Audit)</h3><div class="stat-num">' + (cl.ledgerAudit.ok ? 'PASS (오차 0)' : 'FAIL') + '</div><div class="muted">중복 이벤트 차단 ' + cl.ledgerAudit.duplicates + '건 · 의심 중복 ' + cl.ledgerAudit.suspects.length + '건</div></div>' +
+          '<div class="card"><h3>여관 40일 수용량 (1채 vs 2채)</h3><div class="stat-num">' + cl.capacity1Inn.metrics.outsideSleepNights + ' → ' + cl.capacity2Inn.metrics.outsideSleepNights + ' 노숙</div><div class="muted">가동률 ' + Math.round(cl.capacity1Inn.metrics.utilization * 100) + '% → ' + Math.round(cl.capacity2Inn.metrics.utilization * 100) + '%</div></div>' +
+          '<div class="card"><h3>권리 8상태 & 30초 지급 SLA</h3><div class="stat-num">' + (cl.entitlementAudit.iapGrantRes.slaWithin30s ? 'PASS (<30s)' : 'DELAY') + '</div><div class="muted">광고 중복 콜백 차단: ' + (cl.entitlementAudit.adDupIgnored ? 'YES' : 'NO') + ' · 원장 일치: ' + cl.entitlementAudit.ledgerAudit.ok + '</div></div>' +
+        '</div>' +
+        '<h3>배속 경제 3기준 비교 (1게임일 = 240초 기준)</h3>' +
+        '<table><thead><tr><th>비교 기준</th><th>배속</th><th class="num">현실 시간(분)</th><th class="num">게임 일수</th><th class="num">수동 조작</th><th class="num">수동 금화</th><th class="num">자동 금화</th><th class="num">총 금화</th></tr></thead><tbody>' +
+        ['REAL_1H', 'GAME_30D', 'ACTIONS_600'].flatMap((b) => ts.speedEconomy[b].map((r) =>
+          '<tr><td>' + esc(b) + '</td><td>' + r.speed + 'x</td><td class="num">' + r.realMinutes + 'm</td><td class="num">' + r.gameDays + '일</td><td class="num">' + r.actions + '</td><td class="num">' + fmt(r.manualGold) + '</td><td class="num">' + fmt(r.passiveGold) + '</td><td class="num"><b>' + fmt(r.totalGold) + '</b></td></tr>'
+        )).join('') +
+        '</tbody></table>' +
+        '<h3>틱 대안 A/B/C 비교 (백그라운드 900초 복귀 포함)</h3>' +
+        '<table><thead><tr><th>방식</th><th class="num">최종 게임초</th><th class="num">누적 금화</th><th class="num">발사 사건</th><th class="num">누락 키(vs REF)</th><th class="num">금화 차이</th></tr></thead><tbody>' +
+        ts.tickComparison.results.map((r) => '<tr><td><b>' + esc(r.mode) + '</b></td><td class="num">' + r.finalGameSec + '</td><td class="num">' + fmt(r.gold) + '</td><td class="num">' + r.fired + '</td><td class="num">' + r.missingVsRef + '</td><td class="num">' + r.goldDeltaVsRef + '</td></tr>').join('') +
+        '</tbody></table>';
+    })();
+
+    // Tab 5: 전투·직업·심층
+    (function renderCombat() {
+      const el = document.getElementById('tab-combat');
+      const cp = LAB.combatAndProgression;
+      el.innerHTML =
+        '<div class="grid">' +
+          '<div class="card"><h3>빠른 시뮬 vs 행동 시뮬</h3><div class="stat-num">' + Math.round(cp.fastVsBehavior.participationRate * 100) + '% 참여율</div><div class="muted">이론 DPS ' + cp.fastVsBehavior.theoreticalDps + ' → 실전 ' + cp.fastVsBehavior.realizedDps + ' (' + Math.round(cp.fastVsBehavior.realizedDpsRatio * 100) + '%)</div></div>' +
+          '<div class="card"><h3>파티 정수 분배 보존식 (100G/50EXP)</h3><div class="stat-num">' + (cp.partySplitCheck.check ? 'PASS (오차 0)' : 'FAIL') + '</div><div class="muted">' + cp.partySplitCheck.shares.map((s) => s.memberId + ':' + s.gold + 'G').join(' / ') + '</div></div>' +
+        '</div>' +
+        '<div class="card"><h3>토비 실제 피해 공식 C [<code>atk² / (atk + def)</code>, 최소 피해 2] 실시간 계산기</h3>' +
+        '<div class="form-grid">' +
+          '<label>공격력 (ATK)<input id="dmgAtk" type="number" value="20" min="0" /></label>' +
+          '<label>방어력 (DEF)<input id="dmgDef" type="number" value="5" min="0" /></label>' +
+          '<label>스킬 계수<input id="dmgCoef" type="number" value="1" step="0.1" min="0.1" /></label>' +
+          '<label>난수 위치 (0=최소 0.9, 0.5=중간, 1=최대 1.1)<input id="dmgRand" type="number" value="0.5" step="0.1" min="0" max="1" /></label>' +
+        '</div>' +
+        '<div id="dmgPreview" style="margin-top:6px;font-weight:600;"></div></div>' +
+        '<h3>대표 몬스터별 실제 공식 C vs 가상 선형 A 비교 (공격력 18 기준)</h3>' +
+        '<table><thead><tr><th>몬스터</th><th class="num">HP</th><th class="num">ATK / DEF</th><th class="num">실제 공식 C 피해</th><th class="num">가상 선형 A</th><th class="num">처치 타수</th><th class="num">모험가/토비 금화</th></tr></thead><tbody>' +
+        cp.combatSamples.map((c) => '<tr><td>' + esc(c.label) + '</td><td class="num">' + c.mobHp + '</td><td class="num">' + c.mobAtk + ' / ' + c.mobDef + '</td><td class="num"><b>' + c.realFormulaC + '</b></td><td class="num">' + c.virtualFormulaA + '</td><td class="num">' + c.hitsToKillC + '타</td><td class="num">' + c.coins + 'G / ' + c.tobySoloCoins + 'G</td></tr>').join('') +
+        '</tbody></table>' +
+        '<h3>토비 5직업 전직 막힘 원인 진단 샘플 (레벨 6 / 전용 건물 미설치 기준)</h3>' +
+        '<table><thead><tr><th>직업</th><th>다음 단계</th><th>주 원인(A~G)</th><th>상세 막힘 내역</th></tr></thead><tbody>' +
+        cp.promotionDiagnostics.map((p) => '<tr><td>' + esc(p.jobId) + '</td><td>' + esc(p.nextTierName) + '</td><td><span class="pill warn">' + esc(p.primary) + '</span></td><td>' + p.causes.map((c) => '[' + c.code + '] ' + esc(c.label) + ': ' + esc(c.detail)).join(' · ') + '</td></tr>').join('') +
+        '</tbody></table>';
+
+      function updateDmg() {
+        const atk = Number(document.getElementById('dmgAtk').value) || 0;
+        const def = Number(document.getElementById('dmgDef').value) || 0;
+        const coef = Number(document.getElementById('dmgCoef').value) || 1;
+        const u = Math.max(0, Math.min(1, Number(document.getElementById('dmgRand').value) || 0));
+        const base = (atk * atk) / Math.max(1, atk + def);
+        const r = 0.9 + u * 0.2;
+        const dmgC = atk <= 0 ? 0 : Math.max(2, Math.round(base * r * coef));
+        const dmgA = atk <= 0 ? 0 : Math.max(2, Math.round((atk * coef - def) * r));
+        document.getElementById('dmgPreview').innerHTML =
+          '실제 토비 공식 C: <span class="pos">' + dmgC + ' 피해</span> (기초 ' + base.toFixed(2) + ' × 배율 ' + r.toFixed(2) + ') · 참고 선형 공식 A: ' + dmgA + ' 피해';
+      }
+      ['dmgAtk', 'dmgDef', 'dmgCoef', 'dmgRand'].forEach((id) => document.getElementById(id).addEventListener('input', updateDmg));
+      updateDmg();
+    })();
+
+    // Tab 6: UX 밀도 & 개발 라우팅
+    (function renderUx() {
+      const el = document.getElementById('tab-ux');
+      const ux = LAB.uxAudit;
+      el.innerHTML =
+        '<div class="notice">가로형 모바일 표준 뷰포트 4종(<code>667×300</code>, <code>844×390</code>, <code>896×416</code>, <code>1280×720</code>) 기준 HUD 점유율·44px 터치 타깃·공동 보관함 불변식 검사입니다.</div>' +
+        '<div class="grid">' +
+          '<div class="card"><h3>공동 보관함·선물 불변식 (audit)</h3><div class="stat-num">' + (ux.villageCoreAudit.audit.ok ? 'PASS' : 'FAIL') + '</div><div class="muted">잔고 ' + fmt(ux.villageCoreAudit.remainingGold) + 'G · 선물 후 해제 → 소지품(' + esc(ux.villageCoreAudit.kongyiKeepsakes.join(',')) + ')</div></div>' +
+        '</div>' +
+        '<table><thead><tr><th>뷰포트</th><th class="num">UI 점유율</th><th class="num">최소 터치(px)</th><th class="num">작은 버튼</th><th class="num">겹침</th><th class="num">잘림</th><th class="num">대비(나무/종이)</th></tr></thead><tbody>' +
+        ux.viewports.map((v) => {
+          const obj = v.density.objective;
+          return '<tr><td><b>' + esc(v.viewport.label) + '</b></td><td class="num">' + Math.round(obj.uiOccupancy * 100) + '%</td><td class="num">' + obj.minTargetPx + 'px</td><td class="num">' + obj.smallTargets.length + '</td><td class="num">' + obj.overlaps.length + '</td><td class="num">' + obj.clipped.length + '</td><td class="num">' + v.contrastCheck.ivoryOnWood + ' / ' + v.contrastCheck.inkOnPaper + '</td></tr>';
+        }).join('') +
+        '</tbody></table>' +
+        '<div class="card"><h3>개발자 실행 가이드 (개발 라우팅)</h3>' +
+        '<ul>' +
+          '<li><b>실제 게임 수치 변경 시:</b> <code>node scripts/toby-game-lab.mjs</code> 실행 → 기준선과 병목 진단 변화 확인 → 실제 30Hz 본선은 <code>npm run audit:growth</code></li>' +
+          '<li><b>규칙·계약 단위 테스트:</b> <code>npx vitest run tests/toby-game-lab.test.ts</code></li>' +
+          '<li><b>상세 설계 및 자산 분류 문서:</b> <code>docs/ARGON_TOBY_GAME_LAB_20261117.md</code></li>' +
+        '</ul></div>';
+    })();
+  </script>
+</body>
+</html>

@@ -1,20 +1,21 @@
 {
-  "source": "b5fe59388506d288b5a95f68654733a1326b762b",
-  "version": "0.132-v9-candidate",
+  "source": "5f5e9037a92f4cc3ebfe4b574491d05bbb1ea8f9",
+  "version": "0.133-neon-release",
   "schema": 9,
   "platform": "public browser web",
-  "at": "2026-12-02T05:13:22.4520337Z",
-  "files": 375,
-  "bytes": 37250821.0,
+  "at": "2026-12-02T13:49:39.587Z",
+  "files": 390,
+  "bytes": 41053141,
   "nativeSdk": "NOT_TESTED",
   "physicalDevices": "NOT_TESTED",
-  "previousPagesCommit": "fa12d07e46080d9138d2cb5b26b41f91d4e852f7",
+  "previousPagesCommit": "84fd0c7bf583178303c54d36a130907da99258ba",
   "verifiedFiles": {
-    "index.html": "60bde771cdf60dd5cd10568024755b6f517f625fefbbd1b22b4b7e39d5fd62c5",
-    "power-vfx-preview.html": "a05542859aef29719ca22b20ce898a754626b55178efab15796231b7f2506415",
-    "assets/main-Ci10BSuA.css": "97eb0ada5bdc18c3ba60111a5d05cfb338210ea5b3ea50ef186034cc1bf1490f",
-    "assets/main-DjuowHnv.js": "ba0386129c97452f5a245aaf414cd86194a3e7d452b19b7d51dfd5e6fd6a4b4b",
-    "assets/powerVfx-C_1SAouM.js": "0bf21d44fb726a0e677135201f4000c37f9896f7bc3d3de8aa4ff9a763b84868",
-    "assets/terrainArt-B272OTQD.js": "b1dd1f6e4708019789ab64e6ee7281e96c76dd9a960f1ff502286b98b8c6d84e"
+    "index.html": "8fc639c8b6eb42aadbc68e190070dfe82e4ba4bbbfb52db99914913cafd718a4",
+    "power-vfx-preview.html": "88f6a2f9cf0d332058171cfa3130e56699a74b2e95cee989d87ae5a45596376b",
+    "assets/index-Cmr0fpmg.js": "6c7681b498f11196c84cfa9c399efdc02c0638180def735c0bc489bc67c53c60",
+    "assets/main-BFSD9V6o.css": "10d237134b1fa715f3f1c7f544d0601bec2cf8d39ca0e7eb628a65e970bbfcb0",
+    "assets/main-CrMwHPEo.js": "f13bed3d53957b1a92d6fe223cb0c37080f05fc12b2f67ea0b1e9133247650e3",
+    "assets/powerVfx-DdgnkWz1.js": "1c03bdcd013eee5b008c7a5a1b852bb522fc0365a3a145e24cb75bf7ebe20405",
+    "assets/terrainArt-ClH90g4L.js": "a00595d977910aae2e07b8d8b31487e849cff32668c2708f53e56dc111a6f563"
   }
 }
